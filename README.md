@@ -61,7 +61,7 @@ Then open http://localhost:5190.
 
 ## 3D test: the frog
 
-`3d.html` is a test page, not linked from the pacer yet. A 3D frog on a lily pad fills its belly and throat on the in-breath, with the same timing as the pacer (it borrows pace, length and rhythm saved on that device). The camera never moves. At the end the frog smiles, closes its eyes happily and does one small hop (no hop with reduced motion). It has no sound yet.
+`3d.html` is a test page, not linked from the pacer yet. A 3D frog on a lily pad fills its belly and throat on the in-breath, with the same timing as the pacer (it borrows pace, length and rhythm saved on that device). The camera never moves. At the end the frog smiles, closes its eyes happily and does one small hop (no hop with reduced motion). Sound uses the pacer's fun noises and volume ceiling: a slide whistle with the breath, a bloop as each breath lands, a ribbit and the short tune at the end. It follows the pacer's saved sound on/off, volume and calm tone setting; the speaker button changes it for this page only. Tapping the frog while it waits makes it croak, with its throat puffing on each note.
 
 - Built from simple shapes in code: no model files.
 - Three.js r170 is bundled in `vendor/` (MIT, licence alongside), about 170 KB gzipped. Nothing loads from other sites.

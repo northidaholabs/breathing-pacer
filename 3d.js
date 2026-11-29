@@ -4,16 +4,19 @@
 import * as THREE from './vendor/three.module.min.js';
 
 const $ = id => document.getElementById(id);
-const body = document.body, dots = $('dots'), go = $('go'), stopBtn = $('stop'), status = $('status');
+const body = document.body, dots = $('dots'), go = $('go'), stopBtn = $('stop'), status = $('status'), soundBtn = $('sound');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- Settings: borrow pace, length and rhythm from the pacer on this device ----------
-const cfg = { pace: 10, breaths: 5, rhythm: 'even' };
+const cfg = { pace: 10, breaths: 5, rhythm: 'even', soundOn: true, volume: 'normal', calm: false };
 try {
   const o = JSON.parse(localStorage.getItem('breathing-pacer-settings-v1') || '{}');
   if (Number.isFinite(o.pace) && o.pace >= 7 && o.pace <= 14) cfg.pace = o.pace;
   if (Number.isInteger(o.breaths) && o.breaths >= 1 && o.breaths <= 20) cfg.breaths = o.breaths;
   if (o.rhythm === 'longout') cfg.rhythm = 'longout';
+  if (o.soundOn === false) cfg.soundOn = false;
+  if (o.volume === 'quiet') cfg.volume = 'quiet';
+  if (o.soundType === 'tone') cfg.calm = true;   // the calm tone setting keeps the frog calm too
 } catch {}
 
 // ---------- Timing (same as app.js) ----------
@@ -22,6 +25,72 @@ const settle = Math.min(0.5, period * 0.06);
 const inTime = (period - settle) * (cfg.rhythm === 'longout' ? 0.45 : 0.5);
 const outTime = period - settle - inTime;
 const ease = x => (1 - Math.cos(Math.PI * x)) / 2;
+
+// ---------- Sound (same sounds and volume ceiling as app.js) ----------
+// Fun: a slide whistle with the breath, a bloop as each breath lands, a ribbit and a short tune at the end.
+// Calm: one soft low sine that rises and falls with the breath, and nothing else.
+const VOLUME = { quiet: 0.035, normal: 0.08 };
+const peak = () => VOLUME[cfg.volume];
+let ctx = null, osc = null, gain = null, soundOn = cfg.soundOn;
+const fun = () => soundOn && !cfg.calm;
+function audioCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  ctx = ctx || new AC();
+  ctx.resume();
+  return ctx;
+}
+function audioStart() {
+  if (!soundOn || osc || !audioCtx()) return;
+  osc = ctx.createOscillator(); gain = ctx.createGain();
+  osc.type = cfg.calm ? 'sine' : 'triangle'; osc.frequency.value = cfg.calm ? 165 : 330; gain.gain.value = 0;
+  osc.connect(gain).connect(ctx.destination);
+  osc.start();
+}
+// level and pitch both run 0 to 1. The tone fades in and out every half breath.
+function audioSet(level, pitch) {
+  if (!osc) return;
+  const now = ctx.currentTime;
+  gain.gain.setTargetAtTime(peak() * level * (cfg.calm ? 1 : 0.7), now, 0.06);
+  osc.frequency.setTargetAtTime(cfg.calm ? 165 + 55 * pitch : 330 + 330 * pitch, now, 0.06);
+}
+function audioStop() {
+  if (!osc) return;
+  const o = osc, now = ctx.currentTime;
+  gain.gain.setTargetAtTime(0, now, 0.08);
+  o.stop(now + 0.6);
+  osc = null; gain = null;
+}
+function blip(from, to, wait, len, type) {
+  if (!audioCtx()) return;
+  const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + wait;
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak(), t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + len + 0.05);
+}
+const pop = () => { if (fun()) blip(520, 1040, 0, 0.12); };
+const tune = wait => { if (fun()) [523, 659, 784, 1047].forEach((f, i) => blip(f, f, wait + i * 0.14, 0.24, 'triangle')); };
+// Rib-bit: two buzzy notes with a quick flutter, softened at the top.
+const RIBBIT = [{ f: [170, 230], len: 0.13, at: 0 }, { f: [240, 330], len: 0.2, at: 0.17 }];
+function ribbit(wait = 0) {
+  if (!fun() || !audioCtx()) return 0;
+  for (const n of RIBBIT) {
+    const t = ctx.currentTime + wait + n.at, end = t + n.len, top = peak() * 0.85;
+    const src = ctx.createOscillator(), lp = ctx.createBiquadFilter(), trem = ctx.createGain(), g = ctx.createGain();
+    const lfo = ctx.createOscillator(), depth = ctx.createGain();
+    src.type = 'sawtooth';
+    src.frequency.setValueAtTime(n.f[0], t); src.frequency.exponentialRampToValueAtTime(n.f[1], end);
+    lp.type = 'lowpass'; lp.frequency.value = 1500;
+    lfo.frequency.value = 38; depth.gain.value = 0.5; trem.gain.value = 0.5;
+    lfo.connect(depth).connect(trem.gain);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(top, t + 0.03);
+    g.gain.setValueAtTime(top, t + n.len * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, end);
+    src.connect(lp).connect(trem).connect(g).connect(ctx.destination);
+    for (const x of [src, lfo]) { x.start(t); x.stop(end + 0.05); }
+  }
+  return 0.4;
+}
 
 // ---------- Scene ----------
 let renderer;
@@ -140,6 +209,24 @@ function face(isHappy) {
   mouth.visible = !isHappy; grin.visible = isHappy;
 }
 
+// A croak: the ribbit, with the throat puffing out on each of its two notes.
+let croaking = false;
+function croak(wait = 0) {
+  ribbit(wait);
+  if (reduced || croaking) return;
+  croaking = true;
+  const t0 = performance.now() + wait * 1000;
+  (function step(now) {
+    const t = (now - t0) / 1000;
+    let extra = 0;
+    for (const n of RIBBIT) { const x = (t - n.at) / (n.len + 0.06); if (x > 0 && x < 1) extra = Math.sin(Math.PI * x); }
+    const ps = 0.42 + 0.5 * extra;
+    pouch.scale.set(ps * 1.05, ps * 0.82, ps * 0.85);
+    draw();
+    if (t < 0.5) requestAnimationFrame(step); else croaking = false;
+  })(performance.now());
+}
+
 // ---------- Drawing only when something changes, to save battery ----------
 let queued = false;
 function draw() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; renderer.render(scene, camera); }); } }
@@ -167,6 +254,7 @@ function start() {
   face(false); setDots(0); last = -1;
   status.textContent = 'Breathing with the frog.';
   t0 = performance.now() + 600;   // a short pause before the first breath
+  audioStart();
   raf = requestAnimationFrame(frame);
   stopBtn.focus();
 }
@@ -175,14 +263,18 @@ function frame(now) {
   if (t < 0) { raf = requestAnimationFrame(frame); return; }
   const i = Math.floor(t / period);
   if (i >= cfg.breaths) return finish(now);
-  if (i !== last) { if (last >= 0) setDots(i); last = i; }
+  if (i !== last) { if (last >= 0) { setDots(i); pop(); } last = i; }
   const u = t - i * period;
-  const p = u < inTime ? ease(u / inTime) : u < inTime + outTime ? 1 - ease((u - inTime) / outTime) : 0;
+  const x = u < inTime ? u / inTime : u < inTime + outTime ? (u - inTime) / outTime : 1;
+  const p = u < inTime ? ease(x) : u < inTime + outTime ? 1 - ease(x) : 0;
   pose(p);
+  audioSet(Math.sin(Math.PI * x), p);
   renderer.render(scene, camera);
   raf = requestAnimationFrame(frame);
 }
 function finish(now) {
+  audioStop();
+  tune(0.15 + ribbit(0.15));
   setDots(cfg.breaths);
   face(true);
   status.textContent = 'All done.';
@@ -200,6 +292,7 @@ function finish(now) {
 }
 function stop() {
   cancelAnimationFrame(raf);
+  audioStop();
   body.dataset.state = 'idle';
   face(false); pose(0); setDots(0); draw();
   status.textContent = 'Stopped.';
@@ -207,9 +300,21 @@ function stop() {
   go.focus();
 }
 
+// The speaker button. It changes sound for this page only and leaves the pacer's settings alone.
+function showSound() {
+  soundBtn.setAttribute('aria-pressed', String(soundOn));
+  soundBtn.dataset.on = soundOn ? 'yes' : 'no';
+}
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn; showSound();
+  if (body.dataset.state === 'run') { if (soundOn) audioStart(); else audioStop(); }
+});
+// Tapping the frog while it waits makes it croak. During a session a tap does nothing.
+renderer.domElement.addEventListener('click', () => { if (body.dataset.state !== 'run') croak(); });
+
 go.addEventListener('click', start);
 stopBtn.addEventListener('click', stop);
 addEventListener('keydown', e => { if (e.key === 'Escape' && body.dataset.state === 'run') stop(); });
 addEventListener('resize', fit);
 
-setDots(0); pose(0); face(false); fit(); blinkSoon();
+setDots(0); pose(0); face(false); showSound(); fit(); blinkSoon();

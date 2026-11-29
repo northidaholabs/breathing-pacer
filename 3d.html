@@ -19,6 +19,9 @@
   button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   #stop { visibility: hidden; padding: 8px 16px; font-size: 15px; }
   [data-state="run"] #stop { visibility: visible; }
+  .right { display: flex; gap: 10px; align-items: center; }
+  #sound { padding: 6px 10px; line-height: 0; }
+  #sound[data-on="yes"] .mute, #sound[data-on="no"] .waves { display: none; }
   #dots { position: fixed; top: max(64px, calc(env(safe-area-inset-top) + 52px)); left: 0; right: 0; z-index: 2;
     display: flex; justify-content: center; gap: 14px; margin: 0; padding: 0; list-style: none; }
   #dots li { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--dot); transition: background .4s; }
@@ -36,7 +39,14 @@
 <body data-state="idle">
 <div class="bar">
   <a href="./">Back to the pacer</a>
-  <button id="stop" type="button">Stop</button>
+  <span class="right">
+    <button id="stop" type="button">Stop</button>
+    <button id="sound" type="button" aria-pressed="true" aria-label="Sound">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>
+        <path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path class="mute" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </span>
 </div>
 <ol id="dots" aria-label="Breaths left"></ol>
 <button id="go" type="button">Start</button>
