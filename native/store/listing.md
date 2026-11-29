@@ -1,6 +1,6 @@
 # Google Play listing: Breathing Pacer for Kids
 
-Draft, 27 November 2026; 3D added 29 November 2026. The screenshots predate 3D. Paste each block into Play Console. Character limits are checked.
+Draft, 27 November 2026; 3D text and screenshots added 29 November 2026. Paste each block into Play Console. Character limits are checked.
 
 ## Store text
 
@@ -69,7 +69,7 @@ First release.
 | Feature graphic | `feature-graphic.png` | 1024 x 500 |
 | Phone screenshots, in this order | `screenshots/1-start.png` to `6-grownups.png` | 1080 x 2400 |
 
-Screenshots: 1 start screen with the animal picker, 2 breathing in, 3 finished with stars, 4 tracing a hand in dark colors, 5 the plain quiet look, 6 the grown-ups screen. They were taken in a browser at phone size, so there's no Android status bar.
+Screenshots: 1 start screen with the 3D frog and the animal picker, 2 the 3D puffer fish breathing in, 3 the 3D penguin finished with stars, 4 tracing a hand in dark colors, 5 the plain quiet look, 6 the grown-ups screen at the 3D settings. They were taken in a browser at phone size from the app's own files, so there's no Android status bar.
 
 ## Store settings
 

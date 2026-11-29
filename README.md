@@ -77,7 +77,7 @@ cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Content
 
 The bundle lands in `native/android/app/build/outputs/bundle/release/`. It is signed with the upload key when `~/.android-keys/breathing-pacer.properties` exists (the key and its password stay outside the repo; the password is also in the macOS Keychain as "breathing-pacer Android upload key"). Bump `versionCode` in `native/android/app/build.gradle` for each upload to Play. App id: `com.northidaholabs.breathe` (permanent once published). Icons come from `native/assets/` via `npx capacitor-assets generate --android`. The store listing draft is `native/store/listing.md`.
 
-The Android emulator draws ghost copies of the top bar near the side columns. That comes from the emulator's graphics, not the app: a build with GPU drawing turned off never shows it.
+On the Android emulator the start screen shows ghost copies of the top bar near the side columns. A build with GPU drawing turned off did not show them in four cold starts, so it is in GPU drawing. Whether real phones show it is not known: check one before release.
 
 ## Not done yet
 
