@@ -59,6 +59,14 @@ Then open http://localhost:5190.
 - Stars: each finished breath turns its dot into a star, and at the end the animal smiles and stars pop out. Nothing is counted or kept between sessions.
 - New visitors get all of this. The Quiet and Standard quick setups go back to the plain circle, one colour and no stars.
 
+## 3D test: the frog
+
+`3d.html` is a test page, not linked from the pacer yet. A 3D frog on a lily pad fills its belly and throat on the in-breath, with the same timing as the pacer (it borrows pace, length and rhythm saved on that device). The camera never moves. At the end the frog smiles, closes its eyes happily and does one small hop (no hop with reduced motion). It has no sound yet.
+
+- Built from simple shapes in code: no model files.
+- Three.js r170 is bundled in `vendor/` (MIT, licence alongside), about 170 KB gzipped. Nothing loads from other sites.
+- Draws only while something moves, to save battery. Devices without WebGL get a link back to the regular pacer.
+
 ## Phone app (Android first)
 
 `native/` wraps these same web files as an Android app with Capacitor. There is one codebase: a change to the web files reaches the app on its next build. In the app only:
