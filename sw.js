@@ -2,7 +2,7 @@
 // Network first, so an update shows up when online; cache when offline.
 // The page asks for its files with ?v=<release> (index.html, app.js), so a page never runs with
 // files from another release. Bump that number with CACHE on each release.
-const CACHE = 'breathing-pacer-v11';
+const CACHE = 'breathing-pacer-v12';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'manifest.webmanifest', 'pages.css', 'guide.html', 'card.html', 'privacy.html'];
 // The 3D view: cached the first time it is used (below), not up front, so visitors who never use it
