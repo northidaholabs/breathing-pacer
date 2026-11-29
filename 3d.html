@@ -36,6 +36,7 @@
   #picks button { padding: 6px 14px; font-size: 15px; }
   #picks button[aria-pressed="true"] { border-color: #3FA34D; background: #E5F5E3; font-weight: 600; }
   [data-state="run"] #picks { visibility: hidden; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #note { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; z-index: 3; }
   [data-state="nogl"] #note { display: grid; }
   [data-state="nogl"] #go, [data-state="nogl"] #dots, [data-state="nogl"] #picks { display: none; }
@@ -61,7 +62,7 @@
   <button type="button" data-a="bunny">Bunny</button><button type="button" data-a="monster">Monster</button>
 </div>
 <button id="go" type="button">Start</button>
-<p id="status" class="sr-only" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+<p id="status" class="sr-only" aria-live="polite"></p>
 <div id="note"><p>This device can't show the 3D animals.<br><a href="./">The regular pacer</a> works here.</p></div>
 <script type="module" src="3d.js"></script>
 </body>

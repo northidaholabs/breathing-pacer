@@ -1,6 +1,6 @@
 # Google Play listing: Breathing Pacer for Kids
 
-Draft, 27 November 2026. Paste each block into Play Console. Character limits are checked.
+Draft, 27 November 2026; 3D added 29 November 2026. The screenshots predate 3D. Paste each block into Play Console. Character limits are checked.
 
 ## Store text
 
@@ -16,7 +16,7 @@ Breathing Pacer for Kids
 Breathe along with a silly frog. Calm, simple, and collects nothing.
 ```
 
-**Full description** (1,489 of 4,000)
+**Full description** (1,605 of 4,000)
 
 ```
 A breathing pacer for kids, built with autistic children in mind.
@@ -25,6 +25,7 @@ A silly animal rises while you breathe in and sinks while you breathe out. Dots 
 
 FOR KIDS
 • Six animals to pick from: frog, cat, puffer fish, penguin, bunny and a one-eyed monster
+• Tap 3D to see the animal in 3D: the frog's throat fills, the puffer fish puffs up, the penguin lifts its flippers
 • Each animal makes its own noise, plus a slide whistle with each breath
 • A soft vibration as each breath starts, so it works with the sound off
 • Rainbow colors that change with every breath
@@ -46,6 +47,12 @@ GOOD TO KNOW
 This is a calming activity, not a medical device or a treatment. Small, gentle breaths are enough. Stop if your child feels dizzy, and ask a clinician first if they have asthma or a heart condition.
 
 Made by North Idaho Labs in Moscow, Idaho.
+```
+
+**Release notes for 1.1** (build 2; if 1.0 was never uploaded, use these as the first release notes instead)
+
+```
+New: tap 3D to see the animals in 3D. Each one breathes its own way.
 ```
 
 **Release notes for 1.0**
