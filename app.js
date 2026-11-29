@@ -500,7 +500,7 @@ function showSolid() {
   viewBtn.setAttribute('aria-pressed', String(s.view === '3d'));
   if (!(canSolid() && s.view === '3d')) { child.removeAttribute('data-3d'); solidCanvas.hidden = true; return; }
   if (!solid) {
-    solidLoading = solidLoading || import('./animals3d.js').then(m => {
+    solidLoading = solidLoading || import('./animals3d.js?v=11').then(m => {
       solidCanvas.hidden = false;
       solid = m.createStage(solidCanvas, { fill: 0.72, reduced: reducedMotion.matches });
       showSolid(); setState(state); rest(state === 'done');
