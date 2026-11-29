@@ -59,13 +59,14 @@ Then open http://localhost:5190.
 - Stars: each finished breath turns its dot into a star, and at the end the animal smiles and stars pop out. Nothing is counted or kept between sessions.
 - New visitors get all of this. The Quiet and Standard quick setups go back to the plain circle, one colour and no stars.
 
-## 3D test: the frog
+## 3D animals
 
-`3d.html` is a test page, not linked from the pacer yet. A 3D frog on a lily pad fills its belly and throat on the in-breath, with the same timing as the pacer (it borrows pace, length and rhythm saved on that device). The camera never moves. At the end the frog smiles, closes its eyes happily and does one small hop (no hop with reduced motion). Sound uses the pacer's fun noises and volume ceiling: a slide whistle with the breath, a bloop as each breath lands, a ribbit and the short tune at the end. It follows the pacer's saved sound on/off, volume and calm tone setting; the speaker button changes it for this page only. Tapping the frog while it waits makes it croak, with its throat puffing on each note.
+All six animals can be drawn in 3D (`animals3d.js`), each showing the breath its own way: the frog's belly and throat fill, the puffer fish puffs up and its spikes pop out, the penguin's chest swells and its flippers lift, the cat's tummy rises and its ears perk up, the bunny's cheeks fill and its ears stand tall, the monster's belly swells and its arms float up. Each has a happy face for the end. The camera never moves.
 
-- Built from simple shapes in code: no model files.
-- Three.js r170 is bundled in `vendor/` (MIT, licence alongside), about 170 KB gzipped. Nothing loads from other sites.
-- Draws only while something moves, to save battery. Devices without WebGL get a link back to the regular pacer.
+- In the pacer: a "3D" button on the child screen switches an animal between flat and 3D. It shows only where 3D makes sense: an animal, the shape moving up and down (not still mode or the path pacers), and a device that can draw 3D. Grown-ups set the default and can hide the button ("Animals in 3D"). The 3D animal takes the shape colour, including the rainbow, and keeps the same stars, hop and sounds.
+- The 3D code loads only the first time it is used. The website caches it then, not up front (`LAZY` in `sw.js`); the phone app ships it.
+- Built from simple shapes in code: no model files. Three.js r170 is bundled in `vendor/` (MIT, licence alongside), about 170 KB gzipped. Nothing loads from other sites.
+- `3d.html` is a test page with all six on their own ground (lily pad, ice, grass, water), the pacer's timing and sounds, and a picker. `3d.html?a=puffer&p=1` shows a pose (`p` 0 to 1, or `happy=1`).
 
 ## Phone app (Android first)
 

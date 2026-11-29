@@ -52,6 +52,7 @@
       <div id="shape">
         <div id="stars" aria-hidden="true"></div>
         <svg id="sil" viewBox="0 0 100 100" aria-hidden="true"></svg>
+        <canvas id="solid" aria-hidden="true" hidden></canvas>
         <svg class="icon icon-play" viewBox="0 0 48 48" aria-hidden="true"><path d="M18 12l20 12-20 12z"/></svg>
         <svg class="icon icon-done" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 25l9 9 17-19" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <svg class="icon icon-in" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 10l14 20H10z"/></svg>
@@ -60,6 +61,7 @@
     </div>
     <div class="side">
       <svg id="pal" viewBox="0 0 100 100" aria-hidden="true" hidden><circle cx="29" cy="40" r="11"/><circle cx="71" cy="40" r="11"/><path d="M10 94c0-36 16-60 40-60s40 24 40 60z"/><g class="eyes"><circle cx="40" cy="66" r="3.5"/><circle cx="60" cy="66" r="3.5"/></g></svg>
+      <button id="view3d" class="tool view3d" type="button" aria-label="3D" aria-pressed="false" hidden>3D</button>
       <button id="again" class="tool" type="button" aria-label="Again" hidden>
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M37 26a13 13 0 1 1-5-11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M34 6v10H24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
@@ -195,6 +197,16 @@
       </div>
       <p class="hint" id="picture-note"></p>
       <p class="hint">A photo or drawing of something the child loves. It is cropped to a circle and kept only on this device. It is never uploaded and is not part of a shared link.</p>
+      <p class="sub">Animals in 3D</p>
+      <div class="chips" id="set-view">
+        <button type="button" data-v="2d">Flat</button>
+        <button type="button" data-v="3d">3D</button>
+      </div>
+      <div class="chips" id="set-viewButton">
+        <button type="button" data-v="true">The child can switch with a 3D button</button>
+        <button type="button" data-v="false">No 3D button</button>
+      </div>
+      <p class="hint">3D works with the animals when the shape moves up and down. Each animal shows the breath its own way: the frog's throat fills, the puffer fish puffs up, the penguin lifts its flippers. Other shapes, still mode and the path pacers stay flat.</p>
       <p class="sub">Who picks</p>
       <div class="chips" id="set-childChoice">
         <button type="button" data-v="false">A grown-up picks here</button>

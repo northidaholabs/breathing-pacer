@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Breathing pacer: 3D frog (test)</title>
+<title>Breathing pacer: 3D animals (test)</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
   :root { --bg: #D9F0FF; --ink: #17324A; --soft: #A8D2EC; --dot: #3FA34D; }
@@ -31,9 +31,14 @@
   #go { position: fixed; left: 50%; bottom: max(32px, calc(env(safe-area-inset-bottom) + 20px)); transform: translateX(-50%);
     z-index: 2; font-size: 22px; padding: 14px 36px; background: #3FA34D; color: #fff; border-color: #3FA34D; }
   [data-state="run"] #go { display: none; }
+  #picks { position: fixed; left: 0; right: 0; bottom: max(110px, calc(env(safe-area-inset-bottom) + 98px)); z-index: 2;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0 16px; }
+  #picks button { padding: 6px 14px; font-size: 15px; }
+  #picks button[aria-pressed="true"] { border-color: #3FA34D; background: #E5F5E3; font-weight: 600; }
+  [data-state="run"] #picks { visibility: hidden; }
   #note { position: fixed; inset: 0; display: none; place-items: center; text-align: center; padding: 24px; z-index: 3; }
   [data-state="nogl"] #note { display: grid; }
-  [data-state="nogl"] #go, [data-state="nogl"] #dots { display: none; }
+  [data-state="nogl"] #go, [data-state="nogl"] #dots, [data-state="nogl"] #picks { display: none; }
 </style>
 </head>
 <body data-state="idle">
@@ -48,10 +53,16 @@
     </button>
   </span>
 </div>
+<canvas id="view" aria-label="The animal"></canvas>
 <ol id="dots" aria-label="Breaths left"></ol>
+<div id="picks" role="group" aria-label="Animal">
+  <button type="button" data-a="frog">Frog</button><button type="button" data-a="cat">Cat</button>
+  <button type="button" data-a="puffer">Puffer fish</button><button type="button" data-a="penguin">Penguin</button>
+  <button type="button" data-a="bunny">Bunny</button><button type="button" data-a="monster">Monster</button>
+</div>
 <button id="go" type="button">Start</button>
 <p id="status" class="sr-only" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
-<div id="note"><p>This device can't show the 3D frog.<br><a href="./">The regular pacer</a> works here.</p></div>
+<div id="note"><p>This device can't show the 3D animals.<br><a href="./">The regular pacer</a> works here.</p></div>
 <script type="module" src="3d.js"></script>
 </body>
 </html>

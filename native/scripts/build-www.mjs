@@ -10,12 +10,12 @@ const here = dirname(fileURLToPath(import.meta.url));
 const web = join(here, '..', '..');
 const out = join(here, '..', 'www');
 const sw = readFileSync(join(web, 'sw.js'), 'utf8');
-const files = JSON.parse(sw.match(/const FILES = (\[[^\]]*\])/s)[1].replace(/'/g, '"').replace(/\s+/g, ' '))
-  .filter(f => f !== './');
+const list = name => JSON.parse(sw.match(new RegExp(`const ${name} = (\\[[^\\]]*\\])`, 's'))[1].replace(/'/g, '"').replace(/\s+/g, ' '));
+const files = [...list('FILES'), ...list('LAZY')].filter(f => f !== './');
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
-for (const f of files) copyFileSync(join(web, f), join(out, f));
+for (const f of files) { mkdirSync(dirname(join(out, f)), { recursive: true }); copyFileSync(join(web, f), join(out, f)); }
 
 const TEXT = new Set(['.html', '.js', '.css', '.svg', '.webmanifest', '.json', '.txt', '.mjs']);
 

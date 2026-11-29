@@ -3,6 +3,9 @@
 const CACHE = 'breathing-pacer-v11';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'manifest.webmanifest', 'pages.css', 'guide.html', 'card.html', 'privacy.html'];
+// The 3D view: cached the first time it is used (below), not up front, so visitors who never use it
+// don't download it. The phone app ships these too.
+const LAZY = ['animals3d.js', 'vendor/three.module.min.js', 'vendor/three-LICENSE'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

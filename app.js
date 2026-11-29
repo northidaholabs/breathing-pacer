@@ -106,6 +106,8 @@ const DEFAULTS = {
   then: 'none',        // first-then strip
   progress: 'dots',    // 'dots' | 'wedge'
   record: false,       // keep a count of finished sessions on this device
+  view: '2d',          // '2d' | '3d': animals drawn flat or in 3D
+  viewButton: true,    // show the 3D button on the child's screen
 };
 const ENUMS = {
   rhythm: ['even', 'longout'], driver: ['watch', 'hold'], pacer: ['rise', 'eight', 'hand'],
@@ -113,9 +115,9 @@ const ENUMS = {
   palette: ['light', 'dark', 'warm', 'soft', 'sky'],
   shapeColor: ['rainbow', 'red', 'orange', 'pink', 'teal', 'purple', 'blue', 'green', 'plum', 'clay', 'slate'],
   motion: ['auto', 'move', 'still'], shape: Object.keys(SHAPES), then: Object.keys(THEN),
-  progress: ['dots', 'wedge'],
+  progress: ['dots', 'wedge'], view: ['2d', '3d'],
 };
-const BOOLS = ['stepDown', 'soundButton', 'soundOn', 'words', 'childChoice', 'companion', 'again', 'cheer', 'buzz', 'record'];
+const BOOLS = ['stepDown', 'soundButton', 'soundOn', 'words', 'childChoice', 'companion', 'again', 'cheer', 'buzz', 'record', 'viewButton'];
 const BREATHS = [3, 5, 8, 10, 15, 20, 30];
 const VOLUME = { quiet: 0.035, normal: 0.08 };   // hard ceiling on tone loudness
 const RAINBOW = ['green', 'teal', 'blue', 'purple', 'pink', 'red', 'orange'];
@@ -173,7 +175,7 @@ const s = load();
 // The picture and the session record never go in a link.
 const LINK = { p: 'pace', sd: 'stepDown', b: 'breaths', r: 'rhythm', dr: 'driver', pc: 'pacer', sb: 'soundButton', st: 'soundType',
   v: 'volume', w: 'words', c: 'palette', sc: 'shapeColor', m: 'motion', sh: 'shape', cc: 'childChoice', ch: 'choices',
-  co: 'companion', a: 'again', ce: 'cheer', bz: 'buzz', t: 'then', pr: 'progress' };
+  co: 'companion', a: 'again', ce: 'cheer', bz: 'buzz', t: 'then', pr: 'progress', d3: 'view', d3b: 'viewButton' };
 
 function presetLink() {
   const q = new URLSearchParams();
@@ -208,7 +210,7 @@ const child = $('child'), settings = $('settings'), gate = $('gate');
 const shape = $('shape'), sil = $('sil'), track = $('track'), guide = $('guide'), pal = $('pal');
 const word = $('word'), strip = $('strip'), status = $('status');
 const dots = $('dots'), wedge = $('wedge'), choices = $('choices'), stars = $('stars');
-const stopBtn = $('stop'), adultsBtn = $('adults'), soundBtn = $('sound'), againBtn = $('again');
+const stopBtn = $('stop'), adultsBtn = $('adults'), soundBtn = $('sound'), againBtn = $('again'), viewBtn = $('view3d');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // ---------- Timing ----------
@@ -354,6 +356,8 @@ function setState(next) {
   adultsBtn.hidden = next === 'running';
   againBtn.hidden = !(next === 'done' && s.again);
   choices.hidden = !(s.childChoice && next !== 'running');
+  viewBtn.hidden = !(canSolid() && s.viewButton && next !== 'running');
+  solid?.happy(next === 'done' && s.cheer);
   strip.hidden = !(s.then !== 'none' && next !== 'running');
   if (next !== 'running') { delete child.dataset.phase; word.textContent = ''; }
 }
@@ -375,10 +379,12 @@ function drawProgress(current, fraction) {
 // Rainbow: the shape takes a new colour each breath.
 function tint(i) {
   document.documentElement.dataset.shapeColor = s.shapeColor === 'rainbow' ? RAINBOW[i % RAINBOW.length] : s.shapeColor;
+  solidTint();
 }
 
 // p is how "breathed in" the shape is (0 to 1). pos is where it sits on a path pacer.
 function place(p, pos) {
+  if (solidOn()) solid.pose(p);
   sil.style.scale = (!isStill() && SHAPES[s.shape].face) ? String(0.86 + 0.14 * p) : '';   // animals puff up as they breathe in
   if (isStill()) {
     shape.style.transform = '';
@@ -477,6 +483,53 @@ function end(how) {
   status.textContent = how === 'done' ? 'Finished' : 'Stopped';
   if (how === 'done') { if (s.buzz && s.cheer) plugin('Haptics')?.notification({ type: 'SUCCESS' }).catch(() => {}); tune(0.15 + animalSound(s.shape, 0.15)); logSession(); }
 }
+
+// ---------- 3D view: an animal drawn in 3D, where it makes sense ----------
+// Only for the animals, only when the shape moves up and down (not still mode or the path pacers),
+// and only where the device can draw 3D. The 3D code loads the first time it is needed.
+const solidCanvas = $('solid');
+let solid = null, solidLoading = null, glOK = null;
+function canSolid() {
+  if (glOK === null) {
+    try { const c = document.createElement('canvas'); glOK = !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { glOK = false; }
+  }
+  return glOK && !!SHAPES[s.shape].face && !isStill() && child.dataset.pacer === 'rise';
+}
+const solidOn = () => !!solid && child.hasAttribute('data-3d');
+function showSolid() {
+  viewBtn.setAttribute('aria-pressed', String(s.view === '3d'));
+  if (!(canSolid() && s.view === '3d')) { child.removeAttribute('data-3d'); solidCanvas.hidden = true; return; }
+  if (!solid) {
+    solidLoading = solidLoading || import('./animals3d.js').then(m => {
+      solidCanvas.hidden = false;
+      solid = m.createStage(solidCanvas, { fill: 0.72, reduced: reducedMotion.matches });
+      showSolid(); setState(state); rest(state === 'done');
+    }).catch(() => { glOK = false; solidLoading = null; showSolid(); setState(state); });
+    return;
+  }
+  solidCanvas.hidden = false;
+  solid.set(s.shape);
+  child.setAttribute('data-3d', '');
+  solidTint();
+}
+// The 3D animal takes the same colour as the flat shape, so it matches the dots (and the rainbow).
+const probe = document.createElement('i'), paint = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+probe.hidden = true; probe.style.color = 'var(--shape)';
+$('shape').append(probe);
+function solidTint() {
+  if (!solid || !paint) return;
+  paint.fillStyle = '#000'; paint.fillStyle = getComputedStyle(probe).color;
+  paint.fillRect(0, 0, 1, 1);
+  const [r, g, b] = paint.getImageData(0, 0, 1, 1).data;
+  solid.tint(`rgb(${r}, ${g}, ${b})`);
+}
+viewBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  s.view = s.view === '3d' ? '2d' : '3d'; save();
+  if (state === 'done') { setState('ready'); drawProgress(0); }
+  showSolid(); rest(false);
+  animalSound(s.shape);
+});
 
 // ---------- Sound: starts on, and the speaker button turns it off ----------
 let ctx = null, osc = null, gain = null;
@@ -625,9 +678,10 @@ choices.addEventListener('click', e => {
   e.stopPropagation();
   const b = e.target.closest('button'); if (!b) return;
   s.shape = b.dataset.shape; save();
-  animalSound(s.shape);
+  const len = animalSound(s.shape);
   if (state === 'done') { setState('ready'); drawProgress(0); rest(false); }
   drawShape();
+  if (solidOn()) solid.react(len || 0.45);
 });
 
 // Tap anywhere: start, or clear the finished screen. A tap never stops a session.
@@ -693,6 +747,7 @@ function drawShape() {
   }));
   strip.innerHTML = s.then === 'none' ? '' :
     `${silhouette(s.shape)}<svg class="arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 24h28M26 13l11 11-11 11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>${picture(s.then)}`;
+  showSolid();
 }
 function applyLook() {
   const root = document.documentElement;
@@ -720,7 +775,7 @@ reducedMotion.addEventListener('change', applyLook);
 
 // ---------- Grown-ups screen ----------
 const CHIPS = ['stepDown', 'breaths', 'rhythm', 'driver', 'pacer', 'soundButton', 'soundType', 'volume', 'words', 'palette',
-  'shapeColor', 'motion', 'shape', 'childChoice', 'companion', 'again', 'cheer', 'buzz', 'then', 'progress', 'record'];
+  'shapeColor', 'motion', 'shape', 'childChoice', 'companion', 'again', 'cheer', 'buzz', 'then', 'progress', 'record', 'view', 'viewButton'];
 
 function seconds(n) {
   const r = Math.round(n);
