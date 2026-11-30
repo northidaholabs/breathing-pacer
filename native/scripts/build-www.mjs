@@ -25,10 +25,6 @@ function stripSupport(html) {
   if (!block.test(html)) throw new Error('index.html has no #support block to strip');
   let next = html.replace(block, '');
   next = next.replace(/https?:\/\/buy\.stripe\.com\/[^\s"'<>]*/gi, '');
-  const from = 'What this site and the Android app do with data (for schools)';
-  const to = 'What this app does with data';
-  if (!next.includes(from)) throw new Error('index.html privacy link text was not found');
-  next = next.replace(from, to);
   if (next.includes('id="support"') || next.includes('buy.stripe.com')) {
     throw new Error('index.html still has the support block after stripping');
   }

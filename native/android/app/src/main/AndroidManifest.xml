@@ -30,5 +30,5 @@
     </application>
 
     <!-- No internet permission: the app works entirely on the phone and sends nothing.
-         Backup is off so settings and the child's picture never leave the phone either. -->
+         Cloud backup is off. Android's phone-to-phone copy may still carry the data to a new phone. -->
 </manifest>

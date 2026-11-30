@@ -1,6 +1,6 @@
 // 3D test page: any of the six animals, with the same breath timing and sounds as the pacer.
 // For checking a pose by hand: 3d.html?a=puffer&p=1 (how full the breath is) or &happy=1.
-import { createStage, supported, ANIMALS } from './animals3d.js?v=12';
+import { createStage, supported, ANIMALS } from './animals3d.js?v=13';
 
 const $ = id => document.getElementById(id);
 const body = document.body, dots = $('dots'), go = $('go'), stopBtn = $('stop'), status = $('status'), soundBtn = $('sound');
