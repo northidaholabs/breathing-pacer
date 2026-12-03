@@ -69,7 +69,7 @@ Screenshots: 1 start screen with the 3D frog and the animal picker, 2 the 3D puf
 
 - **App or game:** App. **Free.** (Google Play never lets a free app become paid later.)
 - **Category:** Health & Fitness.
-- **Contact email:** support@northidaholabs.com (required and shown publicly.)
+- **Contact email:** contact@northidaholabs.com (required and shown publicly.)
 - **Website:** https://breathe.northidaholabs.com
 - **Privacy policy:** https://breathe.northidaholabs.com/privacy.html
 
