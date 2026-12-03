@@ -10,13 +10,13 @@ Draft, 27 November 2026; 3D text and screenshots added 29 November 2026. Paste e
 Breathing Pacer for Kids
 ```
 
-**Short description** (68 of 80)
+**Short description** (58 of 80)
 
 ```
-Breathe along with a silly frog. Calm, simple, and collects nothing.
+Breathe along with a silly frog. The app collects nothing.
 ```
 
-**Full description** (1,605 of 4,000)
+**Full description** (1,588 of 4,000)
 
 ```
 A breathing pacer for kids, built with autistic children in mind.
@@ -46,19 +46,13 @@ No accounts, no ads, no tracking, no in-app purchases. The app has no internet p
 GOOD TO KNOW
 This is a calming activity, not a medical device or a treatment. Small, gentle breaths are enough. Stop if your child feels dizzy, and ask a clinician first if they have asthma or a heart condition.
 
-Made by North Idaho Labs in Moscow, Idaho.
+Made by North Idaho Labs.
 ```
 
-**Release notes for 1.1** (build 2; if 1.0 was never uploaded, use these as the first release notes instead)
+**Release notes (first upload, 1.1 / build 2)**
 
 ```
-New: tap 3D to see the animals in 3D. Each one breathes its own way.
-```
-
-**Release notes for 1.0**
-
-```
-First release.
+First release. Tap 3D to see the animals in 3D. Each one breathes its own way.
 ```
 
 ## Graphics (all in this folder)
@@ -74,9 +68,9 @@ Screenshots: 1 start screen with the 3D frog and the animal picker, 2 the 3D puf
 ## Store settings
 
 - **App or game:** App. **Free.** (Google Play never lets a free app become paid later.)
-- **Category:** Health & Fitness. Parenting or Education would also fit.
-- **Contact email:** required and shown publicly. Use a project address, not a personal one.
-- **Website:** https://northidaholabs.com/
+- **Category:** Health & Fitness.
+- **Contact email:** contact@northidaholabs.com (required and shown publicly.)
+- **Website:** https://breathe.northidaholabs.com
 - **Privacy policy:** https://breathe.northidaholabs.com/privacy.html
 
 ## Policy forms
